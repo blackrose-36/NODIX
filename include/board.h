@@ -1,0 +1,23 @@
+
+#ifndef BOARD_H
+#define BOARD_H
+
+class Board
+{
+private:
+    char board[3][3];
+
+public:
+    void initializeBoard();
+    void displayBoard() const;
+    void displayPositions() const;
+
+    bool isValidPosition(int position) const;
+    bool isPositionEmpty(int position) const;
+
+    bool placePiece(int position, char symbol);
+    char getPosition(int position) const;
+};
+
+#endif
+
