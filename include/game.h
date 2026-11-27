@@ -3,6 +3,7 @@
 #define GAME_H
 
 #include "board.h"
+#include "graph.h"
 
 class Game
 {
@@ -20,6 +21,7 @@ public:
 
     bool placeCoin(Board& board, int position);
     bool isPlacementComplete() const;
+    bool moveCoin(Board& board, Graph& graph, int from, int to);
 };
 
 #endif

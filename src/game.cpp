@@ -76,3 +76,23 @@ bool Game::isPlacementComplete() const
 {
     return (xCoinsPlaced == 3 && oCoinsPlaced == 3);
 }
+
+bool Game::moveCoin(Board& board, Graph& graph, int from, int to)
+{
+    // Check whether placement phase is complete
+    if (!isPlacementComplete())
+        return false;
+
+    // Check direct connection between positions
+    if (!graph.areConnected(from, to))
+        return false;
+
+    // Move the current player's coin
+    if (!board.movePiece(from, to, currentPlayer))
+        return false;
+
+    // Switch turn after successful movement
+    switchTurn();
+
+    return true;
+}
