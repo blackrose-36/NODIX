@@ -16,6 +16,7 @@ public:
     bool isPositionEmpty(int position) const;
 
     bool placePiece(int position, char symbol);
+    bool movePiece(int from, int to, char symbol);
     char getPosition(int position) const;
 };
 

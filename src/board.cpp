@@ -118,3 +118,36 @@ char Board::getPosition(int position) const
     return board[row][col];
 }
 
+bool Board::movePiece(int from, int to, char symbol)
+{
+    // Check whether both positions are valid
+    if (!isValidPosition(from) || !isValidPosition(to))
+        return false;
+
+    // Check whether symbol is valid
+    if (symbol != 'X' && symbol != 'O')
+        return false;
+
+    // Check whether source contains the player's coin
+    if (getPosition(from) != symbol)
+        return false;
+
+    // Check whether destination is empty
+    if (!isPositionEmpty(to))
+        return false;
+
+    // Remove coin from source position
+    int fromRow = from / 3;
+    int fromCol = from % 3;
+
+    board[fromRow][fromCol] = '-';
+
+    // Place coin at destination
+    int toRow = to / 3;
+    int toCol = to % 3;
+
+    board[toRow][toCol] = symbol;
+
+    return true;
+}
+
