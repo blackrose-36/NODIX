@@ -3,10 +3,13 @@
 
 using namespace std;
 
-// Initialize players
+// Initialize players and coin counts
 void Game::initializePlayers()
 {
     currentPlayer = 'X';
+
+    xCoinsPlaced = 0;
+    oCoinsPlaced = 0;
 }
 
 // Display current player's turn
@@ -32,4 +35,44 @@ void Game::switchTurn()
 char Game::getPlayerPiece() const
 {
     return currentPlayer;
+}
+
+// Place a coin on the board
+bool Game::placeCoin(Board& board, int position)
+{
+    // Check if placement phase is complete
+    if (isPlacementComplete())
+        return false;
+
+    // Check if current player has already placed 3 coins
+    if (currentPlayer == 'X' && xCoinsPlaced >= 3)
+        return false;
+
+    if (currentPlayer == 'O' && oCoinsPlaced >= 3)
+        return false;
+
+    // Try placing the coin on the board
+    if (!board.placePiece(position, currentPlayer))
+        return false;
+
+    // Increase the coin count
+    if (currentPlayer == 'X')
+    {
+        xCoinsPlaced++;
+    }
+    else
+    {
+        oCoinsPlaced++;
+    }
+
+    // Switch turn after successful placement
+    switchTurn();
+
+    return true;
+}
+
+// Check whether both players placed 3 coins
+bool Game::isPlacementComplete() const
+{
+    return (xCoinsPlaced == 3 && oCoinsPlaced == 3);
 }
