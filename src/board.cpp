@@ -150,4 +150,19 @@ bool Board::movePiece(int from, int to, char symbol)
 
     return true;
 }
+// Remove a player's coin from the board
+bool Board::removePiece(int position, char symbol)
+{
+    if (!isValidPosition(position))
+        return false;
 
+    if (getPosition(position) != symbol)
+        return false;
+
+    int row = position / 3;
+    int col = position % 3;
+
+    board[row][col] = '-';
+
+    return true;
+}

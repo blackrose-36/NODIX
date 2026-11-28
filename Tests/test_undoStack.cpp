@@ -16,13 +16,13 @@ int main()
     cout << (stack.isEmpty() ? "PASS" : "FAIL") << endl;
 
     // Test 2: Push first action
-    stack.push(-1, 0, 'X');
+    stack.push(-1, 0, 'X', 'X', '-', 0, 0);
 
     cout << "Test 2 - Push first action: ";
     cout << (!stack.isEmpty() ? "PASS" : "FAIL") << endl;
 
     // Test 3: Push second action
-    stack.push(-1, 4, 'O');
+    stack.push(-1, 4, 'O', 'O', '-', 1, 0);
 
     cout << "Test 3 - Push second action: ";
     cout << (!stack.isEmpty() ? "PASS" : "FAIL") << endl;
@@ -50,8 +50,8 @@ int main()
     cout << (!stack.pop(move) ? "PASS" : "FAIL") << endl;
 
     // Test 8: Clear stack
-    stack.push(-1, 2, 'X');
-    stack.push(2, 5, 'O');
+    stack.push(-1, 2, 'X', 'X', '-', 0, 0);
+    stack.push(2, 5, 'O', 'O', '-', 1, 1);
     stack.clear();
 
     cout << "Test 8 - Clear stack: ";

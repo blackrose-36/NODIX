@@ -26,6 +26,7 @@ public:
     ~MoveHistory();
 
     void addMove(int from, int to, char player);
+    bool removeLastMove();
     void displayHistory() const;
     bool isEmpty() const;
     void clearHistory();

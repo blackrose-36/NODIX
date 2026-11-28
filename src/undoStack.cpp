@@ -20,13 +20,22 @@ bool UndoStack::isEmpty() const
 }
 
 // Add a new action to the stack
-void UndoStack::push(int from, int to, char player)
+// Add a new action to the stack
+void UndoStack::push(int from, int to, char player,
+                     char previousPlayer, char previousWinner,
+                     int previousXCoins, int previousOCoins)
 {
     Node* newNode = new Node;
 
     newNode->move.from = from;
     newNode->move.to = to;
     newNode->move.player = player;
+
+    newNode->move.previousPlayer = previousPlayer;
+    newNode->move.previousWinner = previousWinner;
+
+    newNode->move.previousXCoins = previousXCoins;
+    newNode->move.previousOCoins = previousOCoins;
 
     newNode->next = topNode;
 

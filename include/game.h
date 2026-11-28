@@ -1,7 +1,8 @@
 
 #ifndef GAME_H
 #define GAME_H
-
+#include "undoStack.h"
+#include "moveHistory.h"
 #include "board.h"
 #include "graph.h"
 
@@ -12,6 +13,10 @@ private:
     char winner;
     int xCoinsPlaced;
     int oCoinsPlaced;
+
+    // Undo and Move History objects
+    UndoStack undoStack;
+    MoveHistory moveHistory;
 
 public:
     void initializePlayers();
@@ -25,6 +30,11 @@ public:
     char checkWinner(const Board& board) const;
     bool isGameOver() const;
     char getWinner() const;
+    // Undo functionality
+    bool undoLastMove(Board& board);
+
+    // Move history
+    void displayMoveHistory() const;
 };
 
 #endif

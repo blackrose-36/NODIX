@@ -45,6 +45,29 @@ int main()
 
     cout << "\nTest 7 - Add movement record: ";
     cout << (!history.isEmpty() ? "PASS" : "FAIL") << endl;
+    // Test 8: Add another move
+    history.addMove(-1, 2, 'X');
+
+    cout << "\nTest 8 - Add another move: ";
+    cout << (!history.isEmpty() ? "PASS" : "FAIL") << endl;
+
+    // Test 9: Remove latest move
+    bool result = history.removeLastMove();
+
+    cout << "Test 9 - Remove latest move: ";
+    cout << (result && !history.isEmpty() ? "PASS" : "FAIL") << endl;
+
+    // Test 10: Remove remaining move
+    result = history.removeLastMove();
+
+    cout << "Test 10 - Remove last remaining move: ";
+    cout << (result && history.isEmpty() ? "PASS" : "FAIL") << endl;
+
+    // Test 11: Reject removal from empty history
+    result = history.removeLastMove();
+
+    cout << "Test 11 - Reject removal from empty history: ";
+    cout << (!result ? "PASS" : "FAIL") << endl;
 
     cout << "\n===== TESTING COMPLETED =====\n";
 

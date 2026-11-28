@@ -8,6 +8,13 @@ struct UndoMove
     int from;
     int to;
     char player;
+
+    // Previous game state
+    char previousPlayer;
+    char previousWinner;
+
+    int previousXCoins;
+    int previousOCoins;
 };
 
 // Stack class
@@ -32,8 +39,9 @@ public:
 
     bool isEmpty() const;
 
-    void push(int from, int to, char player);
-
+    void push(int from, int to, char player,
+          char previousPlayer, char previousWinner,
+          int previousXCoins, int previousOCoins);
     bool pop(UndoMove& move);
 
     void clear();

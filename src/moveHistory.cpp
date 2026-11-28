@@ -101,3 +101,30 @@ void MoveHistory::clearHistory()
 
     head = nullptr;
 }
+// Remove the most recent move from history
+bool MoveHistory::removeLastMove()
+{
+    if (head == nullptr)
+        return false;
+
+    // Only one node exists
+    if (head->next == nullptr)
+    {
+        delete head;
+        head = nullptr;
+        return true;
+    }
+
+    Node* current = head;
+
+    // Find the second-last node
+    while (current->next->next != nullptr)
+    {
+        current = current->next;
+    }
+
+    delete current->next;
+    current->next = nullptr;
+
+    return true;
+}
