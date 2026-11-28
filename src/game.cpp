@@ -40,6 +40,8 @@ char Game::getPlayerPiece() const
 // Place a coin on the board
 bool Game::placeCoin(Board& board, int position)
 {
+    if (isGameOver())
+    return false;
     // Check if placement phase is complete
     if (isPlacementComplete())
         return false;
@@ -87,6 +89,8 @@ bool Game::isPlacementComplete() const
 
 bool Game::moveCoin(Board& board, Graph& graph, int from, int to)
 {
+    if (isGameOver())
+    return false;
     // Check whether placement phase is complete
     if (!isPlacementComplete())
         return false;
@@ -100,27 +104,35 @@ bool Game::moveCoin(Board& board, Graph& graph, int from, int to)
         return false;
 
     // Switch turn after successful movement
-    switchTurn();
+    // Check for a winner
+    winner = checkWinner(board);
+
+    // Switch turn only if nobody has won
+    if (winner == '-')
+    {
+        switchTurn();
+    }
 
     return true;
-}
+    }
 
+// Check all possible winning combinations
 char Game::checkWinner(const Board& board) const
 {
-    // All 8 possible winning combinations
-    int winningLines[8][3] =
+    const int winningLines[8][3] =
     {
-        {0, 1, 2},
-        {3, 4, 5},
-        {6, 7, 8},
-        {0, 3, 6},
-        {1, 4, 7},
-        {2, 5, 8},
-        {0, 4, 8},
-        {2, 4, 6}
+        {0, 1, 2},  // Top row
+        {3, 4, 5},  // Middle row
+        {6, 7, 8},  // Bottom row
+
+        {0, 3, 6},  // Left column
+        {1, 4, 7},  // Middle column
+        {2, 5, 8},  // Right column
+
+        {0, 4, 8},  // Diagonal
+        {2, 4, 6}   // Opposite diagonal
     };
 
-    // Check each winning combination
     for (int i = 0; i < 8; i++)
     {
         int a = winningLines[i][0];
@@ -137,7 +149,6 @@ char Game::checkWinner(const Board& board) const
         }
     }
 
-    // No winner found
     return '-';
 }
 
