@@ -7,7 +7,7 @@ using namespace std;
 void Game::initializePlayers()
 {
     currentPlayer = 'X';
-
+    winner = '-';
     xCoinsPlaced = 0;
     oCoinsPlaced = 0;
 }
@@ -66,6 +66,14 @@ bool Game::placeCoin(Board& board, int position)
     }
 
     // Switch turn after successful placement
+    // Check winner after successful placement
+    winner = checkWinner(board);
+
+    // If a player has won, do not switch turn
+    if (winner != '-')
+        return true;
+
+    // Switch turn if no winner
     switchTurn();
 
     return true;
@@ -95,4 +103,52 @@ bool Game::moveCoin(Board& board, Graph& graph, int from, int to)
     switchTurn();
 
     return true;
+}
+
+char Game::checkWinner(const Board& board) const
+{
+    // All 8 possible winning combinations
+    int winningLines[8][3] =
+    {
+        {0, 1, 2},
+        {3, 4, 5},
+        {6, 7, 8},
+        {0, 3, 6},
+        {1, 4, 7},
+        {2, 5, 8},
+        {0, 4, 8},
+        {2, 4, 6}
+    };
+
+    // Check each winning combination
+    for (int i = 0; i < 8; i++)
+    {
+        int a = winningLines[i][0];
+        int b = winningLines[i][1];
+        int c = winningLines[i][2];
+
+        char piece = board.getPosition(a);
+
+        if (piece != '-' &&
+            piece == board.getPosition(b) &&
+            piece == board.getPosition(c))
+        {
+            return piece;
+        }
+    }
+
+    // No winner found
+    return '-';
+}
+
+bool Game::isGameOver() const
+{
+    return winner != '-';
+}
+
+
+// Return the winner
+char Game::getWinner() const
+{
+    return winner;
 }

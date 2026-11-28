@@ -9,7 +9,7 @@ class Game
 {
 private:
     char currentPlayer;
-
+    char winner;
     int xCoinsPlaced;
     int oCoinsPlaced;
 
@@ -22,6 +22,9 @@ public:
     bool placeCoin(Board& board, int position);
     bool isPlacementComplete() const;
     bool moveCoin(Board& board, Graph& graph, int from, int to);
+    char checkWinner(const Board& board) const;
+    bool isGameOver() const;
+    char getWinner() const;
 };
 
 #endif
