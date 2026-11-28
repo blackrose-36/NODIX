@@ -10,6 +10,10 @@ void Game::initializePlayers()
     winner = '-';
     xCoinsPlaced = 0;
     oCoinsPlaced = 0;
+
+    // Clear previous game records
+    undoStack.clear();
+    moveHistory.clearHistory();
 }
 
 // Display current player's turn
@@ -72,6 +76,14 @@ bool Game::placeCoin(Board& board, int position)
     {
         oCoinsPlaced++;
     }
+    // Record placement in Undo Stack
+    undoStack.push(-1, position, currentPlayer,
+        previousPlayer, previousWinner,
+        previousXCoins, previousOCoins
+    );
+
+    // Record placement in Move History
+    moveHistory.addMove(-1, position, currentPlayer);
 
     // Switch turn after successful placement
     // Check winner after successful placement
@@ -104,10 +116,23 @@ bool Game::moveCoin(Board& board, Graph& graph, int from, int to)
     // Check direct connection between positions
     if (!graph.areConnected(from, to))
         return false;
+    // Save previous game state
+    char previousPlayer = currentPlayer;
+    char previousWinner = winner;
 
+    int previousXCoins = xCoinsPlaced;
+    int previousOCoins = oCoinsPlaced;
     // Move the current player's coin
     if (!board.movePiece(from, to, currentPlayer))
         return false;
+    // Record movement in Undo Stack
+    undoStack.push(from, to, currentPlayer,
+        previousPlayer, previousWinner,
+        previousXCoins, previousOCoins
+    );
+
+    // Record movement in Move History
+    moveHistory.addMove(from, to, currentPlayer);
 
     // Switch turn after successful movement
     // Check for a winner
@@ -168,4 +193,61 @@ bool Game::isGameOver() const
 char Game::getWinner() const
 {
     return winner;
+}
+// Undo the most recent game action
+bool Game::undoLastMove(Board& board)
+{
+    UndoMove move;
+
+    // Check whether an action exists
+    if (!undoStack.pop(move))
+        return false;
+
+    // Undo placement
+    if (move.from == -1)
+    {
+        if (!board.removePiece(move.to, move.player))
+        {
+            // Restore stack if undo fails
+            undoStack.push(
+                move.from, move.to, move.player,
+                move.previousPlayer, move.previousWinner,
+                move.previousXCoins, move.previousOCoins
+            );
+
+            return false;
+        }
+    }
+    // Undo movement
+    else
+    {
+        if (!board.movePiece(move.to, move.from, move.player))
+        {
+            // Restore stack if undo fails
+            undoStack.push(
+                move.from, move.to, move.player,
+                move.previousPlayer, move.previousWinner,
+                move.previousXCoins, move.previousOCoins
+            );
+
+            return false;
+        }
+    }
+
+    // Restore previous game state
+    currentPlayer = move.previousPlayer;
+    winner = move.previousWinner;
+
+    xCoinsPlaced = move.previousXCoins;
+    oCoinsPlaced = move.previousOCoins;
+
+    // Remove the corresponding history record
+    moveHistory.removeLastMove();
+
+    return true;
+}
+// Display complete move history
+void Game::displayMoveHistory() const
+{
+    moveHistory.displayHistory();
 }
