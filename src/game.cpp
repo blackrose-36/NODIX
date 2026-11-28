@@ -42,6 +42,12 @@ bool Game::placeCoin(Board& board, int position)
 {
     if (isGameOver())
     return false;
+    // Save previous game state
+    char previousPlayer = currentPlayer;
+    char previousWinner = winner;
+
+    int previousXCoins = xCoinsPlaced;
+    int previousOCoins = oCoinsPlaced;
     // Check if placement phase is complete
     if (isPlacementComplete())
         return false;
