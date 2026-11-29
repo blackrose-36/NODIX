@@ -12,6 +12,7 @@ void Game::initializePlayers()
     oCoinsPlaced = 0;
     xUndoUsed = false;
     oUndoUsed = false;
+    undoEligiblePlayer = '-';
     // Clear previous game records
     undoStack.clear();
     moveHistory.clearHistory();
@@ -85,7 +86,7 @@ bool Game::placeCoin(Board& board, int position)
 
     // Record placement in Move History
     moveHistory.addMove(-1, position, currentPlayer);
-
+    undoEligiblePlayer = currentPlayer;
     // Switch turn after successful placement
     // Check winner after successful placement
     winner = checkWinner(board);
@@ -134,7 +135,7 @@ bool Game::moveCoin(Board& board, Graph& graph, int from, int to)
 
     // Record movement in Move History
     moveHistory.addMove(from, to, currentPlayer);
-
+    undoEligiblePlayer = currentPlayer;
     // Switch turn after successful movement
     // Check for a winner
     winner = checkWinner(board);
@@ -199,23 +200,24 @@ char Game::getWinner() const
 
 bool Game::undoLastMove(Board& board)
 {
-    // Check whether current player has already used Undo
-    if (currentPlayer == 'X' && xUndoUsed)
+    // Check whether an Undo is available
+    if (undoEligiblePlayer == '-')
         return false;
 
-    if (currentPlayer == 'O' && oUndoUsed)
+    if (undoEligiblePlayer == 'X' && xUndoUsed)
+        return false;
+
+    if (undoEligiblePlayer == 'O' && oUndoUsed)
         return false;
 
     UndoMove move;
 
-    // Check whether an action exists
     if (!undoStack.pop(move))
         return false;
 
-    // Only allow undoing current player's own move
-    if (move.player != currentPlayer)
+    // Verify that the latest move belongs to the eligible player
+    if (move.player != undoEligiblePlayer)
     {
-        // Restore the popped move
         undoStack.push(
             move.from, move.to, move.player,
             move.previousPlayer, move.previousWinner,
@@ -261,13 +263,16 @@ bool Game::undoLastMove(Board& board)
     xCoinsPlaced = move.previousXCoins;
     oCoinsPlaced = move.previousOCoins;
 
-    // Mark Undo as used by the player
+    // Consume this player's Undo token
     if (move.player == 'X')
         xUndoUsed = true;
     else
         oUndoUsed = true;
 
-    // Remove corresponding history record
+    // Clear Undo eligibility
+    undoEligiblePlayer = '-';
+
+    // Remove move from history
     moveHistory.removeLastMove();
 
     return true;
