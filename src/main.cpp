@@ -1,30 +1,108 @@
+
 #include <iostream>
 #include "board.h"
+#include "graph.h"
+#include "game.h"
+#include <limits>
 
 using namespace std;
+
+bool getPositionInput(int& position)
+{
+    if (cin >> position)
+        return true;
+
+    cout << "Invalid input! Please enter a number.\n";
+
+    cin.clear();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    return false;
+}
 
 int main()
 {
     Board gameBoard;
+    Graph gameGraph;
+    Game game;
 
-    // Initialize board
     gameBoard.initializeBoard();
+    gameGraph.initializeGraph();
+    game.initializePlayers();
 
-    // Display empty board
-    cout << "NODIX - BOARD POSITIONS" << endl;
+    cout << "===== WELCOME TO NODIX =====\n\n";
+
+    cout << "Board Positions:\n";
     gameBoard.displayPositions();
 
-    cout << "NODIX - GAME BOARD" << endl;
-    gameBoard.displayBoard();
+    cout << "\nStarting Placement Phase!\n";
 
-    // Test placing coins
-    gameBoard.placePiece(0, 'X');
-    gameBoard.placePiece(4, 'O');
-    gameBoard.placePiece(8, 'X');
+    // Placement Phase
+    while (!game.isPlacementComplete() && !game.isGameOver())
+    {
+        cout << "\n";
+        game.displayCurrentPlayer();
 
-    // Display updated board
-    cout << "BOARD AFTER PLACING COINS" << endl;
-    gameBoard.displayBoard();
+        int position;
+
+        cout << "Enter position (0-8): ";
+
+        if (!getPositionInput(position))
+            continue;
+        if (game.placeCoin(gameBoard, position))
+        {
+            cout << "\nCoin placed successfully!\n";
+        }
+        else
+        {
+            cout << "\nInvalid move! Try again.\n";
+        }
+
+        gameBoard.displayBoard();
+
+        if (game.isGameOver())
+        {
+            cout << "\nPlayer " << game.getWinner()
+                 << " wins!\n";
+        }
+    }
+
+    // Movement Phase
+    cout << "\n===== MOVEMENT PHASE =====\n";
+
+    while (!game.isGameOver())
+    {
+        game.displayCurrentPlayer();
+
+        int from, to;
+
+        cout << "Select your coin position: ";
+
+        if (!getPositionInput(from))
+            continue;
+
+        cout << "Enter destination position: ";
+
+        if (!getPositionInput(to))
+            continue;
+
+        if (game.moveCoin(gameBoard, gameGraph, from, to))
+        {
+            cout << "\nCoin moved successfully!\n";
+        }
+        else
+        {
+            cout << "\nInvalid move! Try again.\n";
+        }
+
+        gameBoard.displayBoard();
+
+        if (game.isGameOver())
+        {
+            cout << "\nPlayer " << game.getWinner()
+                 << " wins NODIX!\n";
+        }
+    }
 
     return 0;
 }
