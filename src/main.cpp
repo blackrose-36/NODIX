@@ -20,7 +20,7 @@ bool getPositionInput(int& position, char& command)
     {
         char ch = toupper(input[0]);
 
-        if (ch == 'U' || ch == 'H' || ch == 'Q')
+        if (ch == 'H' || ch == 'Q')
         {
             command = ch;
             return false;
@@ -43,7 +43,17 @@ bool getPositionInput(int& position, char& command)
     cout << "Invalid input! Enter 0-8 or U, H, Q.\n";
     return false;
 }
+bool askUndo()
+{
+    char choice;
 
+    cout << "Undo your move? (Y/N): ";
+    cin >> choice;
+
+    choice = toupper(choice);
+
+    return choice == 'Y';
+}
 int main()
 {
     Board gameBoard;
@@ -70,7 +80,7 @@ int main()
         int position;
         char command;
 
-        cout << "Enter position (0-8) or command (U/H/Q): ";
+        cout << "Invalid input! Enter 0-8, H, or Q.\n";
 
         if (!getPositionInput(position, command))
         {
@@ -98,6 +108,20 @@ int main()
         if (game.placeCoin(gameBoard, position))
         {
             cout << "\nCoin placed successfully!\n";
+
+            if (askUndo())
+            {
+                if (game.undoLastMove(gameBoard))
+                {
+                    cout << "\nMove undone! Try again.\n";
+                    gameBoard.displayBoard();
+                    continue;
+                }
+                else
+                {
+                    cout << "\nUndo is not available!\n";
+                }
+            }
         }
         else
         {
@@ -177,12 +201,25 @@ int main()
         if (game.moveCoin(gameBoard, gameGraph, from, to))
         {
             cout << "\nCoin moved successfully!\n";
+
+            if (askUndo())
+            {
+                if (game.undoLastMove(gameBoard))
+                {
+                    cout << "\nMove undone! Try again.\n";
+                    gameBoard.displayBoard();
+                    continue;
+                }
+                else
+                {
+                    cout << "\nUndo is not available!\n";
+                }
+            }
         }
         else
         {
             cout << "\nInvalid move! Try again.\n";
         }
-
         gameBoard.displayBoard();
 
         if (game.isGameOver())
