@@ -10,7 +10,8 @@ void Game::initializePlayers()
     winner = '-';
     xCoinsPlaced = 0;
     oCoinsPlaced = 0;
-
+    xUndoUsed = false;
+    oUndoUsed = false;
     // Clear previous game records
     undoStack.clear();
     moveHistory.clearHistory();
@@ -195,20 +196,40 @@ char Game::getWinner() const
     return winner;
 }
 // Undo the most recent game action
+
 bool Game::undoLastMove(Board& board)
 {
+    // Check whether current player has already used Undo
+    if (currentPlayer == 'X' && xUndoUsed)
+        return false;
+
+    if (currentPlayer == 'O' && oUndoUsed)
+        return false;
+
     UndoMove move;
 
     // Check whether an action exists
     if (!undoStack.pop(move))
         return false;
 
+    // Only allow undoing current player's own move
+    if (move.player != currentPlayer)
+    {
+        // Restore the popped move
+        undoStack.push(
+            move.from, move.to, move.player,
+            move.previousPlayer, move.previousWinner,
+            move.previousXCoins, move.previousOCoins
+        );
+
+        return false;
+    }
+
     // Undo placement
     if (move.from == -1)
     {
         if (!board.removePiece(move.to, move.player))
         {
-            // Restore stack if undo fails
             undoStack.push(
                 move.from, move.to, move.player,
                 move.previousPlayer, move.previousWinner,
@@ -223,7 +244,6 @@ bool Game::undoLastMove(Board& board)
     {
         if (!board.movePiece(move.to, move.from, move.player))
         {
-            // Restore stack if undo fails
             undoStack.push(
                 move.from, move.to, move.player,
                 move.previousPlayer, move.previousWinner,
@@ -241,11 +261,18 @@ bool Game::undoLastMove(Board& board)
     xCoinsPlaced = move.previousXCoins;
     oCoinsPlaced = move.previousOCoins;
 
-    // Remove the corresponding history record
+    // Mark Undo as used by the player
+    if (move.player == 'X')
+        xUndoUsed = true;
+    else
+        oUndoUsed = true;
+
+    // Remove corresponding history record
     moveHistory.removeLastMove();
 
     return true;
 }
+
 // Display complete move history
 void Game::displayMoveHistory() const
 {

@@ -13,7 +13,9 @@ private:
     char winner;
     int xCoinsPlaced;
     int oCoinsPlaced;
-
+    bool xUndoUsed;
+    bool oUndoUsed;
+    char undoEligiblePlayer;
     // Undo and Move History objects
     UndoStack undoStack;
     MoveHistory moveHistory;

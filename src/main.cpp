@@ -4,19 +4,43 @@
 #include "graph.h"
 #include "game.h"
 #include <limits>
+#include <string>
+#include <cctype>
 
 using namespace std;
 
-bool getPositionInput(int& position)
+bool getPositionInput(int& position, char& command)
 {
-    if (cin >> position)
-        return true;
+    string input;
+    cin >> input;
 
-    cout << "Invalid input! Please enter a number.\n";
+    command = '\0';
 
-    cin.clear();
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    if (input.length() == 1)
+    {
+        char ch = toupper(input[0]);
 
+        if (ch == 'U' || ch == 'H' || ch == 'Q')
+        {
+            command = ch;
+            return false;
+        }
+    }
+
+    try
+    {
+        size_t pos;
+        position = stoi(input, &pos);
+
+        if (pos == input.length())
+            return true;
+    }
+    catch (...)
+    {
+        // Invalid input
+    }
+
+    cout << "Invalid input! Enter 0-8 or U, H, Q.\n";
     return false;
 }
 
@@ -44,11 +68,33 @@ int main()
         game.displayCurrentPlayer();
 
         int position;
+        char command;
 
-        cout << "Enter position (0-8): ";
+        cout << "Enter position (0-8) or command (U/H/Q): ";
 
-        if (!getPositionInput(position))
+        if (!getPositionInput(position, command))
+        {
+            if (command == 'U')
+            {
+                if (game.undoLastMove(gameBoard))
+                    cout << "\nLast move undone!\n";
+                else
+                    cout << "\nNo move available to undo!\n";
+
+                gameBoard.displayBoard();
+            }
+            else if (command == 'H')
+            {
+                game.displayMoveHistory();
+            }
+            else if (command == 'Q')
+            {
+                cout << "\nThanks for playing NODIX!\n";
+                return 0;
+            }
+
             continue;
+        }
         if (game.placeCoin(gameBoard, position))
         {
             cout << "\nCoin placed successfully!\n";
@@ -75,17 +121,59 @@ int main()
         game.displayCurrentPlayer();
 
         int from, to;
+        char command;
 
-        cout << "Select your coin position: ";
+        cout << "Select your coin position (0-8) or command (U/H/Q): ";
 
-        if (!getPositionInput(from))
+        if (!getPositionInput(from, command))
+        {
+            if (command == 'U')
+            {
+                if (game.undoLastMove(gameBoard))
+                    cout << "\nLast move undone!\n";
+                else
+                    cout << "\nNo move available to undo!\n";
+
+                gameBoard.displayBoard();
+            }
+            else if (command == 'H')
+            {
+                game.displayMoveHistory();
+            }
+            else if (command == 'Q')
+            {
+                cout << "\nThanks for playing NODIX!\n";
+                return 0;
+            }
+
             continue;
+        }
 
         cout << "Enter destination position: ";
 
-        if (!getPositionInput(to))
-            continue;
+        if (!getPositionInput(to, command))
+        {
+            if (command == 'U')
+            {
+                if (game.undoLastMove(gameBoard))
+                    cout << "\nLast move undone!\n";
+                else
+                    cout << "\nNo move available to undo!\n";
 
+                gameBoard.displayBoard();
+            }
+            else if (command == 'H')
+            {
+                game.displayMoveHistory();
+            }
+            else if (command == 'Q')
+            {
+                cout << "\nThanks for playing NODIX!\n";
+                return 0;
+            }
+
+            continue;
+        }
         if (game.moveCoin(gameBoard, gameGraph, from, to))
         {
             cout << "\nCoin moved successfully!\n";
