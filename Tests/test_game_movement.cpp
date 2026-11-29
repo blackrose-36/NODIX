@@ -25,18 +25,18 @@ int main()
     // Complete placement phase
     game.placeCoin(board, 0); // X
     game.placeCoin(board, 1); // O
-    game.placeCoin(board, 3); // X
-    game.placeCoin(board, 2); // O
-    game.placeCoin(board, 6); // X
-    game.placeCoin(board, 5); // O
+    game.placeCoin(board, 2); // X
+    game.placeCoin(board, 3); // O
+    game.placeCoin(board, 5); // X
+    game.placeCoin(board, 6); // O
 
     // Test 2: Placement completed
     cout << "Test 2 - Placement complete: ";
     cout << (game.isPlacementComplete() ? "PASS" : "FAIL") << endl;
 
     // Test 3: Valid connected movement
-    cout << "Test 3 - Valid movement (6 to 7): ";
-    cout << (game.moveCoin(board, graph, 6, 7) ? "PASS" : "FAIL") << endl;
+    cout << "Test 3 - Valid movement (5 to 8): ";
+    cout << (game.moveCoin(board, graph, 5, 8) ? "PASS" : "FAIL") << endl;
 
     // Test 4: Turn switches after successful movement
     cout << "Test 4 - Turn switches to O: ";
