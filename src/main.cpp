@@ -47,12 +47,21 @@ bool askUndo()
 {
     char choice;
 
-    cout << "Undo your move? (Y/N): ";
-    cin >> choice;
+    while (true)
+    {
+        cout << "Undo your move? (Y/N): ";
+        cin >> choice;
 
-    choice = toupper(choice);
+        choice = toupper(choice);
 
-    return choice == 'Y';
+        if (choice == 'Y')
+            return true;
+
+        if (choice == 'N')
+            return false;
+
+        cout << "Invalid choice! Enter Y or N.\n";
+    }
 }
 int main()
 {
